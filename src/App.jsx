@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import Header from './components/Header'
+import AccountPanel from './components/AccountPanel'
 import Compose from './components/Compose'
 import Feed from './components/Feed'
 import Footer from './components/Footer'
@@ -10,7 +11,18 @@ import { useReactions } from './hooks/useReactions'
 import { useReports } from './hooks/useReports'
 
 export default function App() {
-  const { user, profile, error: profileError, regeneratePseudo } = useProfile()
+  const {
+    user,
+    profile,
+    error: profileError,
+    isAnonymous,
+    email,
+    pendingEmail,
+    regeneratePseudo,
+    saveAccount,
+    signInWithEmail,
+    signOut,
+  } = useProfile()
   const { posts, loading, error: postsError, createPost, deletePost, setCommentsClosed } = usePosts(user)
 
   const postIds = useMemo(() => posts.map((p) => p.id), [posts])
@@ -19,6 +31,7 @@ export default function App() {
   const { reported, report } = useReports(user)
 
   const [busy, setBusy] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
   const [toast, setToast] = useState('')
   const toastTimer = useRef(null)
 
@@ -68,11 +81,29 @@ export default function App() {
 
   return (
     <>
-      <Header pseudo={profile?.pseudo} onRegenerate={handleRegenerate} busy={busy} />
+      <Header
+        pseudo={profile?.pseudo}
+        onRegenerate={handleRegenerate}
+        busy={busy}
+        onAccount={() => setAccountOpen(!accountOpen)}
+        isAnonymous={isAnonymous}
+      />
 
       <main>
         {profileError && <div className="banner error">Connexion impossible : {profileError}</div>}
         {postsError && <div className="banner error">Le carnet ne s'ouvre pas : {postsError}</div>}
+
+        {accountOpen && (
+          <AccountPanel
+            isAnonymous={isAnonymous}
+            email={email}
+            pendingEmail={pendingEmail}
+            onSave={saveAccount}
+            onSignIn={signInWithEmail}
+            onSignOut={signOut}
+            onClose={() => setAccountOpen(false)}
+          />
+        )}
 
         <Compose disabled={!profile} onPublish={handlePublish} />
 

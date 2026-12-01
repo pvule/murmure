@@ -21,7 +21,7 @@ function Stars() {
   )
 }
 
-export default function Header({ pseudo, onRegenerate, busy }) {
+export default function Header({ pseudo, onRegenerate, busy, onAccount, isAnonymous }) {
   return (
     <header className="sky">
       <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -70,6 +70,9 @@ export default function Header({ pseudo, onRegenerate, busy }) {
           </span>
           <button type="button" onClick={onRegenerate} disabled={!pseudo || busy}>
             Autre pseudo
+          </button>
+          <button type="button" onClick={onAccount} disabled={!pseudo}>
+            {isAnonymous ? 'Mon compte' : 'Mon compte ✓'}
           </button>
         </div>
       </div>
