@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useI18n } from '../i18n'
 
 const isValidEmail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)
 
@@ -17,7 +18,8 @@ const titleStyle = {
   margin: '0 0 6px',
 }
 
-function EmailForm({ buttonLabel, sentText, onSubmit }) {
+function EmailForm({ buttonLabel, sentKey, onSubmit }) {
+  const { t } = useI18n()
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
@@ -27,7 +29,7 @@ function EmailForm({ buttonLabel, sentText, onSubmit }) {
     e.preventDefault()
     const clean = email.trim()
     if (!isValidEmail(clean)) {
-      setError("Cette adresse e-mail n'est pas valide.")
+      setError('err_invalidEmail')
       return
     }
     setSending(true)
@@ -44,7 +46,7 @@ function EmailForm({ buttonLabel, sentText, onSubmit }) {
   if (sentTo) {
     return (
       <div className="banner" style={{ marginTop: 10, marginBottom: 0 }}>
-        📩 {sentText} <b>{sentTo}</b>. Pense à regarder dans les spams.
+        📩 {t(sentKey, { email: <b>{sentTo}</b> })}
       </div>
     )
   }
@@ -54,8 +56,8 @@ function EmailForm({ buttonLabel, sentText, onSubmit }) {
       <input
         type="email"
         value={email}
-        placeholder="ton-adresse@exemple.com"
-        aria-label="Adresse e-mail"
+        placeholder={t('emailPlaceholder')}
+        aria-label={t('emailAria')}
         autoComplete="email"
         style={inputStyle}
         onChange={(e) => {
@@ -64,9 +66,10 @@ function EmailForm({ buttonLabel, sentText, onSubmit }) {
         }}
       />
       <div className="foot" style={{ marginTop: 10 }}>
-        <span className="err" style={{ marginTop: 0 }}>{error}</span>
+        {/* error est une clé (err_…) ou un message brut de Supabase : t() renvoie ce dernier tel quel */}
+        <span className="err" style={{ marginTop: 0 }}>{error && t(error)}</span>
         <button type="submit" className="primary" disabled={sending || !email.trim()}>
-          {sending ? 'Envoi…' : buttonLabel}
+          {sending ? t('sending') : buttonLabel}
         </button>
       </div>
     </form>
@@ -82,25 +85,23 @@ export default function AccountPanel({
   onSignOut,
   onClose,
 }) {
+  const { t } = useI18n()
   const [confirming, setConfirming] = useState(false)
 
   return (
     <section className="card compose" style={{ marginBottom: 14 }}>
       <div className="foot" style={{ marginTop: 0, alignItems: 'flex-start' }}>
-        <h2 style={titleStyle}>Mon compte</h2>
+        <h2 style={titleStyle}>{t('accountTitle')}</h2>
         <button type="button" className="quiet" onClick={onClose}>
-          Fermer
+          {t('close')}
         </button>
       </div>
 
       {!isAnonymous ? (
         <>
-          <p style={{ margin: '0 0 6px' }}>
-            ✅ Ton compte est sauvegardé avec <b>{email}</b>.
-          </p>
+          <p style={{ margin: '0 0 6px' }}>✅ {t('savedWith', { email: <b>{email}</b> })}</p>
           <p className="hint" style={{ margin: 0 }}>
-            Personne d'autre ne voit cette adresse : sur Murmure, tu restes seulement ton pseudo. Tu
-            peux te reconnecter sur n'importe quel appareil avec « Se connecter ».
+            {t('savedHint')}
           </p>
           <div className="foot">
             <span />
@@ -110,47 +111,35 @@ export default function AccountPanel({
               onClick={() => (confirming ? onSignOut() : setConfirming(true))}
               onBlur={() => setConfirming(false)}
             >
-              {confirming ? 'Confirmer la déconnexion' : 'Se déconnecter'}
+              {confirming ? t('confirmSignOut') : t('signOut')}
             </button>
           </div>
         </>
       ) : (
         <>
           <p className="hint" style={{ margin: '0 0 16px', fontSize: 15 }}>
-            Tu es en <b>mode anonyme</b>. Ton compte vit seulement dans ce navigateur : si tu vides ton
-            historique ou changes d'appareil, tu perdras l'accès à tes murmures.
+            {t('anonIntro', { mode: <b>{t('anonMode')}</b> })}
           </p>
 
-          <h3 style={{ ...titleStyle, fontSize: 20 }}>Garder mon compte</h3>
+          <h3 style={{ ...titleStyle, fontSize: 20 }}>{t('keepTitle')}</h3>
           <p className="hint" style={{ margin: 0, fontSize: 15 }}>
-            Ajoute ton e-mail : tu gardes ton pseudo et tes murmures, et tu pourras les retrouver
-            partout. Ton adresse reste privée, personne ne la voit.
+            {t('keepText')}
           </p>
           {pendingEmail ? (
             <div className="banner" style={{ marginTop: 10, marginBottom: 0 }}>
-              📩 En attente de confirmation : ouvre l'e-mail envoyé à <b>{pendingEmail}</b> et
-              clique sur le lien.
+              📩 {t('pending', { email: <b>{pendingEmail}</b> })}
             </div>
           ) : (
-            <EmailForm
-              buttonLabel="Sauvegarder"
-              sentText="Lien de confirmation envoyé à"
-              onSubmit={onSave}
-            />
+            <EmailForm buttonLabel={t('save')} sentKey="confirmSent" onSubmit={onSave} />
           )}
 
           <hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '22px 0 16px' }} />
 
-          <h3 style={{ ...titleStyle, fontSize: 20 }}>Tu as déjà un compte sauvegardé ?</h3>
+          <h3 style={{ ...titleStyle, fontSize: 20 }}>{t('haveAccountTitle')}</h3>
           <p className="hint" style={{ margin: 0, fontSize: 15 }}>
-            Reçois un lien de connexion par e-mail, sans mot de passe. Attention : le compte anonyme
-            de ce navigateur sera remplacé par le tien.
+            {t('haveAccountText')}
           </p>
-          <EmailForm
-            buttonLabel="Se connecter"
-            sentText="Lien de connexion envoyé à"
-            onSubmit={onSignIn}
-          />
+          <EmailForm buttonLabel={t('signIn')} sentKey="loginSent" onSubmit={onSignIn} />
         </>
       )}
     </section>

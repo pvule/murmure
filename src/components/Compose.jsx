@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { MOODS, MAX_POST } from '../lib/constants'
-import { isDistress, isHurtful, HURTFUL_MESSAGE } from '../lib/text'
+import { isDistress, isHurtful } from '../lib/text'
+import { useI18n } from '../i18n'
 import HelpLines from './HelpLines'
 
 export default function Compose({ disabled, onPublish }) {
+  const { t } = useI18n()
   const [text, setText] = useState('')
   const [mood, setMood] = useState(null)
   const [error, setError] = useState('')
@@ -15,18 +17,18 @@ export default function Compose({ disabled, onPublish }) {
     const clean = text.trim()
     if (!clean) return
     if (!mood) {
-      setError('Choisis une humeur pour ton murmure.')
+      setError(t('chooseMood'))
       return
     }
     if (isHurtful(clean)) {
-      setError(HURTFUL_MESSAGE)
+      setError(t('hurtful'))
       return
     }
     setSending(true)
     const err = await onPublish({ text: clean, mood })
     setSending(false)
     if (err) {
-      setError(err)
+      setError(t('postFailed', { error: err }))
       return
     }
     setText('')
@@ -36,19 +38,20 @@ export default function Compose({ disabled, onPublish }) {
 
   return (
     <section className="card compose">
-      <label htmlFor="compose-text">Qu'est-ce que tu as sur le cœur ce soir ?</label>
+      <label htmlFor="compose-text">{t('composeLabel')}</label>
       <textarea
         id="compose-text"
+        dir="auto"
         value={text}
         maxLength={MAX_POST}
-        placeholder="Écris librement. Personne ne saura que c'est toi."
+        placeholder={t('composePlaceholder')}
         onChange={(e) => {
           setText(e.target.value)
           setError('')
         }}
       />
 
-      <div className="row moods" role="group" aria-label="Ton humeur">
+      <div className="row moods" role="group" aria-label={t('moodAria')}>
         {MOODS.map((m) => (
           <button
             key={m.id}
@@ -62,7 +65,7 @@ export default function Compose({ disabled, onPublish }) {
             }}
           >
             <i />
-            {m.label}
+            {t('mood_' + m.id)}
           </button>
         ))}
       </div>
@@ -70,8 +73,7 @@ export default function Compose({ disabled, onPublish }) {
       {showHelp && (
         <div className="help">
           <p>
-            <b>Ce que tu ressens compte.</b> Si tu penses à te faire du mal, parle à quelqu'un
-            maintenant, de vive voix :
+            <b>{t('helpIntroBold')}</b> {t('helpIntro')}
           </p>
           <HelpLines />
         </div>
@@ -87,7 +89,7 @@ export default function Compose({ disabled, onPublish }) {
           disabled={disabled || sending || !text.trim()}
           onClick={handlePublish}
         >
-          {sending ? 'Publication…' : 'Publier'}
+          {sending ? t('publishing') : t('publish')}
         </button>
       </div>
       <div className="err">{error}</div>

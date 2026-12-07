@@ -52,7 +52,8 @@ button:disabled { cursor: default; }
   background: rgba(255, 255, 255, .1);
   border: 1px solid rgba(255, 255, 255, .18);
   border-radius: 999px;
-  padding: 4px 4px 4px 14px;
+  padding-block: 4px;
+  padding-inline: 14px 4px;
   font-size: 14px;
 }
 .me b { font-weight: 500; }
@@ -66,6 +67,20 @@ button:disabled { cursor: default; }
   min-height: 32px;
 }
 .me button:hover { background: rgba(255, 255, 255, .26); }
+.topr { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lang {
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+  min-height: 34px;
+  cursor: pointer;
+}
+.lang:hover { background: rgba(255, 255, 255, .2); }
+.lang option { color: #1d2033; background: #fff; }
 .hero { position: relative; max-width: 760px; margin: 48px auto 0; }
 .hero h1 {
   font: 400 clamp(36px, 6vw, 52px)/1.05 "Instrument Serif", Georgia, serif;
@@ -150,7 +165,7 @@ textarea {
 .primary:disabled { opacity: .45; }
 .help { margin-top: 14px; background: var(--roseBg); border-radius: 12px; padding: 14px 16px; font-size: 15px; }
 .help p { margin: 0 0 6px; }
-.help ul { margin: 0; padding-left: 18px; }
+.help ul { margin: 0; padding-inline-start: 18px; }
 .help a { color: var(--rose); }
 .err { color: var(--rose); font-size: 13px; min-height: 1em; margin-top: 6px; }
 
@@ -160,14 +175,14 @@ textarea {
 .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
 .filters .chip { flex: none; }
 .feed { display: grid; gap: 14px; }
-.note { padding: 18px 20px; position: relative; border-left: 4px solid var(--m); }
+.note { padding: 18px 20px; position: relative; border-inline-start: 4px solid var(--m); }
 .nh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin-bottom: 8px; }
 .who { font: 400 21px/1.1 "Instrument Serif", Georgia, serif; }
 .tag { font-size: 12px; border-radius: 6px; padding: 1px 7px; background: var(--chip); color: var(--soft); }
 .tag.me { background: var(--roseBg); color: var(--rose); }
 .mood { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--soft); }
 .mood i { width: 8px; height: 8px; border-radius: 50%; background: var(--m); }
-time { font-size: 13px; color: var(--soft); margin-left: auto; white-space: nowrap; }
+time { font-size: 13px; color: var(--soft); margin-inline-start: auto; white-space: nowrap; }
 .txt { font: 17px/1.65 Literata, Georgia, serif; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
 .care { margin: 12px 0 0; font-size: 14px; color: var(--soft); }
 .care a { color: var(--rose); }
@@ -208,7 +223,7 @@ time { font-size: 13px; color: var(--soft); margin-left: auto; white-space: nowr
 footer { border-top: 1px solid var(--line); padding: 28px max(5vw, 16px) 40px; }
 footer .in { max-width: 760px; margin: 0 auto; font-size: 15px; }
 footer h3 { font: 400 24px/1.2 "Instrument Serif", Georgia, serif; margin: 0 0 8px; }
-footer ul { padding-left: 18px; margin: 8px 0; }
+footer ul { padding-inline-start: 18px; margin: 8px 0; }
 footer a { color: var(--rose); }
 
 /* ---------- Toast ---------- */
@@ -239,5 +254,5 @@ footer a { color: var(--rose); }
   .hero { margin-top: 32px; }
   .compose { padding: 16px; }
   .note { padding: 16px; }
-  time { margin-left: 0; width: 100%; }
+  time { margin-inline-start: 0; width: 100%; }
 }

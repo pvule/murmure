@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { MOODS } from '../lib/constants'
+import { useI18n } from '../i18n'
 import PostCard from './PostCard'
 
-const FILTERS = [{ id: 'all', label: 'Tous' }, ...MOODS, { id: 'mine', label: 'Mes murmures' }]
+const FILTERS = [{ id: 'all' }, ...MOODS, { id: 'mine' }]
 
 export default function Feed({
   posts,
@@ -14,6 +15,7 @@ export default function Feed({
   reportedIds,
   actions,
 }) {
+  const { t } = useI18n()
   const [filter, setFilter] = useState('all')
   const [, setTick] = useState(0)
 
@@ -31,16 +33,16 @@ export default function Feed({
 
   let empty = null
   if (!loading && visible.length === 0) {
-    if (filter === 'mine') empty = ["Tu n'as encore rien écrit", "Ton premier murmure t'attend juste au-dessus."]
-    else if (posts.length) empty = ['Rien dans cette humeur', 'Essaie une autre humeur, ou écris le premier.']
-    else empty = ['Le carnet est encore vide', 'Sois la première voix. Écris quelque chose au-dessus.']
+    if (filter === 'mine') empty = [t('emptyMineTitle'), t('emptyMineText')]
+    else if (posts.length) empty = [t('emptyMoodTitle'), t('emptyMoodText')]
+    else empty = [t('emptyTitle'), t('emptyText')]
   }
 
   return (
     <>
       <section className="feedhead">
-        <h2>Ce que les autres murmurent</h2>
-        <div className="filters" role="group" aria-label="Filtrer">
+        <h2>{t('feedTitle')}</h2>
+        <div className="filters" role="group" aria-label={t('filterAria')}>
           {FILTERS.map((f) => (
             <button
               key={f.id}
@@ -51,14 +53,14 @@ export default function Feed({
               onClick={() => setFilter(f.id)}
             >
               {f.color && <i />}
-              {f.label}
+              {f.id === 'all' ? t('filterAll') : f.id === 'mine' ? t('filterMine') : t('mood_' + f.id)}
             </button>
           ))}
         </div>
       </section>
 
       <div className="feed">
-        {loading && <div className="empty">Ouverture du carnet…</div>}
+        {loading && <div className="empty">{t('loading')}</div>}
         {empty && (
           <div className="empty">
             <strong>{empty[0]}</strong>

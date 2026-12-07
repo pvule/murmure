@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useI18n, LANGUAGES } from '../i18n'
 
 function Stars() {
   const stars = useMemo(() => {
@@ -22,6 +23,8 @@ function Stars() {
 }
 
 export default function Header({ pseudo, onRegenerate, busy, onAccount, isAnonymous }) {
+  const { t, lang, setLang } = useI18n()
+
   return (
     <header className="sky">
       <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -64,25 +67,35 @@ export default function Header({ pseudo, onRegenerate, busy, onAccount, isAnonym
 
       <div className="top">
         <div className="brand">Murmure</div>
-        <div className="me">
-          <span>
-            Tu es <b>{pseudo || '…'}</b>
-          </span>
-          <button type="button" onClick={onRegenerate} disabled={!pseudo || busy}>
-            Autre pseudo
-          </button>
-          <button type="button" onClick={onAccount} disabled={!pseudo}>
-            {isAnonymous ? 'Mon compte' : 'Mon compte ✓'}
-          </button>
+        <div className="topr">
+          <select
+            className="lang"
+            value={lang}
+            aria-label={t('language')}
+            onChange={(e) => setLang(e.target.value)}
+          >
+            {LANGUAGES.map((l) => (
+              <option key={l.code} value={l.code}>
+                {l.name}
+              </option>
+            ))}
+          </select>
+          <div className="me">
+            <span>{t('youAre', { pseudo: <b>{pseudo || '…'}</b> })}</span>
+            <button type="button" onClick={onRegenerate} disabled={!pseudo || busy}>
+              {t('otherPseudo')}
+            </button>
+            <button type="button" onClick={onAccount} disabled={!pseudo}>
+              {t('myAccount')}
+              {isAnonymous ? '' : ' ✓'}
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="hero">
-        <h1>Écris ce que tu as sur le cœur.</h1>
-        <p>
-          Ici, personne ne sait qui tu es. Pas de likes, pas d'abonnés. Juste des mots, et des gens
-          qui les lisent avec douceur.
-        </p>
+        <h1>{t('heroTitle')}</h1>
+        <p>{t('heroText')}</p>
       </div>
     </header>
   )

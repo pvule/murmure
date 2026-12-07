@@ -48,7 +48,7 @@ export function useComments(user, postIds) {
 
   async function addComment(postId, text) {
     const { error } = await supabase.from('comments').insert({ post_id: postId, text })
-    if (error) return "Ton commentaire n'a pas pu être envoyé : " + error.message
+    if (error) return error.message
     await refresh()
     return null
   }

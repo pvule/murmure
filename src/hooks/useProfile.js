@@ -46,16 +46,14 @@ function initUser() {
   return initPromise
 }
 
-// Traduit les erreurs Supabase les plus courantes en français
+// Repère les erreurs Supabase les plus courantes et renvoie une clé de traduction
+// (le texte est dans src/i18n/locales, clés err_…)
 function friendly(message = '') {
   const m = message.toLowerCase()
-  if (m.includes('already') && m.includes('registered'))
-    return 'Cette adresse est déjà liée à un autre compte. Utilise plutôt « Se connecter ».'
-  if (m.includes('signups not allowed') || m.includes('not found'))
-    return "Aucun compte sauvegardé n'existe avec cette adresse."
-  if (m.includes('rate limit') || m.includes('security purposes'))
-    return 'Trop de demandes. Attends quelques minutes avant de réessayer.'
-  if (m.includes('invalid') && m.includes('email')) return "Cette adresse e-mail n'est pas valide."
+  if (m.includes('already') && m.includes('registered')) return 'err_alreadyRegistered'
+  if (m.includes('signups not allowed') || m.includes('not found')) return 'err_noAccount'
+  if (m.includes('rate limit') || m.includes('security purposes')) return 'err_rateLimit'
+  if (m.includes('invalid') && m.includes('email')) return 'err_invalidEmail'
   return message
 }
 

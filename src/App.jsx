@@ -9,8 +9,10 @@ import { usePosts } from './hooks/usePosts'
 import { useComments } from './hooks/useComments'
 import { useReactions } from './hooks/useReactions'
 import { useReports } from './hooks/useReports'
+import { useI18n } from './i18n'
 
 export default function App() {
+  const { t } = useI18n()
   const {
     user,
     profile,
@@ -45,37 +47,37 @@ export default function App() {
     setBusy(true)
     const err = await regeneratePseudo()
     setBusy(false)
-    showToast(err ? "Le pseudo n'a pas pu changer." : 'Nouveau pseudo choisi ✨')
+    showToast(t(err ? 'pseudoFailed' : 'pseudoNew'))
   }
 
   async function handlePublish(post) {
     const err = await createPost(post)
-    if (!err) showToast('Ton murmure est en ligne.')
+    if (!err) showToast(t('published'))
     return err
   }
 
   const actions = {
     onDelete: async (id) => {
       const err = await deletePost(id)
-      showToast(err ? "La suppression n'a pas marché." : 'Murmure supprimé.')
+      showToast(t(err ? 'deleteFailed' : 'deleted'))
     },
     onToggleClosed: async (id, closed) => {
       const err = await setCommentsClosed(id, closed)
-      if (err) showToast("Le changement n'a pas marché.")
-      else showToast(closed ? 'Commentaires fermés.' : 'Commentaires rouverts.')
+      if (err) showToast(t('changeFailed'))
+      else showToast(t(closed ? 'commentsClosed' : 'commentsReopened'))
     },
     onReact: async (postId, type) => {
       const err = await toggleReaction(postId, type)
-      if (err) showToast("Ta réaction n'a pas pu être enregistrée.")
+      if (err) showToast(t('reactionFailed'))
     },
     onReport: async (postId) => {
       const err = await report(postId)
-      showToast(err ? "Le signalement n'a pas marché." : "Merci. C'est signalé.")
+      showToast(t(err ? 'reportFailed' : 'reportDone'))
     },
     onComment: (postId, text) => addComment(postId, text),
     onDeleteComment: async (id) => {
       const err = await deleteComment(id)
-      if (err) showToast("La suppression n'a pas marché.")
+      if (err) showToast(t('deleteFailed'))
     },
   }
 
@@ -90,8 +92,8 @@ export default function App() {
       />
 
       <main>
-        {profileError && <div className="banner error">Connexion impossible : {profileError}</div>}
-        {postsError && <div className="banner error">Le carnet ne s'ouvre pas : {postsError}</div>}
+        {profileError && <div className="banner error">{t('connectionError', { error: profileError })}</div>}
+        {postsError && <div className="banner error">{t('feedError', { error: postsError })}</div>}
 
         {accountOpen && (
           <AccountPanel
