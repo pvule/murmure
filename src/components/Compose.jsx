@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MOODS, MAX_POST } from '../lib/constants'
-import { isDistress } from '../lib/text'
+import { isDistress, isHurtful, HURTFUL_MESSAGE } from '../lib/text'
 import HelpLines from './HelpLines'
 
 export default function Compose({ disabled, onPublish }) {
@@ -18,11 +18,15 @@ export default function Compose({ disabled, onPublish }) {
       setError('Choisis une humeur pour ton murmure.')
       return
     }
+    if (isHurtful(clean)) {
+      setError(HURTFUL_MESSAGE)
+      return
+    }
     setSending(true)
     const err = await onPublish({ text: clean, mood })
     setSending(false)
     if (err) {
-      setError("Ton murmure n'a pas pu être publié : " + err)
+      setError(err)
       return
     }
     setText('')

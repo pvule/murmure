@@ -40,7 +40,7 @@ export function usePosts(user) {
 
   async function createPost({ text, mood }) {
     const { error } = await supabase.from('posts').insert({ text, mood })
-    if (error) return error.message
+    if (error) return "Ton murmure n'a pas pu être publié : " + error.message
     await refresh()
     return null
   }

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { MOODS, REACTIONS, MAX_COMMENT } from '../lib/constants'
-import { isDistress, isHurtful, timeAgo } from '../lib/text'
+import { isDistress, isHurtful, HURTFUL_MESSAGE, timeAgo } from '../lib/text'
 
 export default function PostCard({
   post,
@@ -40,14 +40,14 @@ export default function PostCard({
     const text = draft.trim()
     if (!text) return
     if (isHurtful(text)) {
-      setError('Ce message semble blessant. Ici, on se parle avec douceur.')
+      setError(HURTFUL_MESSAGE)
       return
     }
     setSending(true)
     const err = await onComment(post.id, text)
     setSending(false)
     if (err) {
-      setError("Ton commentaire n'a pas pu être envoyé : " + err)
+      setError(err)
       return
     }
     setDraft('')
